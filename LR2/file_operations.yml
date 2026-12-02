@@ -1,0 +1,26 @@
+---
+- name: File operations
+  hosts: my_servers
+  connection: local
+
+  tasks:
+    - name: Create text file
+      copy:
+        dest: "{{ ansible_env.HOME }}/test.txt"
+        content: "test_file_content\n"
+        mode: '0644'
+
+    - name: Check file content
+      command: cat {{ ansible_env.HOME }}/test.txt
+      changed_when: false
+
+    - name: Change file content
+      copy:
+        dest: "{{ ansible_env.HOME }}/test.txt"
+        content: "new_test_file_content\n"
+        mode: '0644'
+
+    - name: Delete text file
+      file:
+        path: "{{ ansible_env.HOME }}/test.txt"
+        state: absent

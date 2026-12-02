@@ -1,0 +1,86 @@
+---
+- name: Install prerequisites
+  apt:
+    pkg:
+      - debian-keyring
+      - debian-archive-keyring
+      - apt-transport-https
+      - curl
+      - gnupg
+    state: present
+    update_cache: yes
+
+- name: Add key for Caddy repo
+  apt_key:
+    url: https://dl.cloudsmith.io/public/caddy/stable/gpg.key
+    state: present
+    keyring: /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+
+- name: Add Caddy repo
+  apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/caddy-stable-archive-keyring.gpg] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main"
+    state: present
+    filename: caddy-stable
+
+- name: Add Caddy src repo
+  apt_repository:
+    repo: "deb-src [signed-by=/usr/share/keyrings/caddy-stable-archive-keyring.gpg] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main"
+    state: present
+    filename: caddy-stable
+
+- name: Install Caddy webserver
+  apt:
+    name: caddy
+    update_cache: yes
+    state: present
+
+- name: Create log directory
+  file:
+    path: /var/log/caddy
+    state: directory
+    owner: caddy
+    group: caddy
+    mode: '0755'
+
+- name: Create access log file
+  file:
+    path: "{{ log.file }}"
+    state: touch
+    owner: caddy
+    group: caddy
+    mode: '0640'
+    access_time: preserve
+    modification_time: preserve
+
+- name: Create website directory
+  file:
+    path: /var/www/lab02
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Deploy custom HTML page
+  copy:
+    src: index.html
+    dest: /var/www/lab02/index.html
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Create config file
+  template:
+    src: Caddyfile.j2
+    dest: /etc/caddy/Caddyfile
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Validate Caddy config
+  command: runuser -u caddy -- caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+  changed_when: false
+
+- name: Reload with new config
+  service:
+    name: caddy
+    state: reloaded

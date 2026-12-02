@@ -1,0 +1,9 @@
+*.retry
+.venv/
+__pycache__/
+test.txt
+*.key
+*.crt
+*.pem
+*.pfx
+.env

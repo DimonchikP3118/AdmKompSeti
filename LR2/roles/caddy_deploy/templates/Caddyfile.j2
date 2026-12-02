@@ -1,0 +1,18 @@
+{{ domain_name }} {
+    root * /var/www/lab02
+    file_server
+
+    tls internal
+
+    header {
+        X-Lab-Name "Ansible-Caddy"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+    }
+
+    log {
+        output file {{ log.file }}
+        format json
+        level {{ log.level }}
+    }
+}

@@ -1,0 +1,8 @@
+---
+- name: Install and configure Caddy webserver
+  hosts: my_servers
+  connection: local
+  become: yes
+
+  roles:
+    - caddy_deploy
